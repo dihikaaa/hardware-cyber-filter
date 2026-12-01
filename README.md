@@ -64,7 +64,3 @@ counter had already counted the current packet, so it was one count late. The
 RTL had been changed to `count >= THRESHOLD` to match it, which dropped the
 5th SYN/ping instead of the 4th. The testbench now reads `drop` before the
 edge and the RTL uses `count >= THRESHOLD - 1` again.
-
-## Next work
-
-See [TODO.md](TODO.md).
