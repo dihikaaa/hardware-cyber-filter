@@ -1,0 +1,46 @@
+# LibreLane (OpenLane) configuration for the v3 adaptive packet filter
+# Flow: RTL -> GDSII on SKY130A with the sky130_fd_sc_hd standard cells
+# Same settings as v2_fix/asic/config_dualstack.yaml except the floorplan.
+
+DESIGN_NAME: packet_filter
+VERILOG_FILES: dir::../packet_filter.v
+
+# Clock: 22 ns (~45 MHz). At 20 ns (v2 target) the slow corner missed setup
+# by 0.65 ns on the pin -> slot comparator -> allow/drop path (run v3_rel40_nodly).
+CLOCK_PORT: clk
+CLOCK_PERIOD: 22
+
+# Floorplan: v3 adds 4 rule slots (~520 flip-flops) and 133 pins, so the
+# logic is no longer tiny compared with the pins. Start with automatic
+# sizing. 40% left 45 slew violations at the slow corner (run v3_rel40_rstfix),
+# so 35% gives the repair step room for more buffers.
+FP_SIZING: relative
+FP_CORE_UTIL: 40
+
+# Power grid: same as v2
+PDN_VOFFSET: 5
+PDN_HOFFSET: 5
+PDN_VWIDTH: 2
+PDN_HWIDTH: 2
+PDN_VPITCH: 30
+PDN_HPITCH: 30
+
+RUN_POST_GRT_DESIGN_REPAIR: true
+DESIGN_REPAIR_MAX_SLEW_PCT: 60
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 60
+
+# Each source_ip bit drives 4 slot comparators plus the fixed rules; the
+# slow corner (ss, 100 C) needs more slew margin than v2 did
+# Setup timing: the 1-cycle decision is a long combinational path from the
+# source_ip pins through the slot comparators to allow/drop. At 35% the
+# slow corner missed setup by 0.42 ns (run v3_rel35_slew60). Utilisation is
+# back to 40% (run v3_rel40_rstfix met setup by +1.41 ns) and timing is
+# repaired again after routing. PL_TIMING_DRIVEN made OpenROAD's
+# RepairDesignPostGPL crash after 23 min (run v3_rel35_timing), so it is off.
+RUN_POST_GRT_RESIZER_TIMING: true
+
+# The repair step kept choosing clkdlybuf4s25_1 (a slow delay cell meant
+# for hold fixing) as its input/fanout buffer, which caused the remaining
+# slow-corner slew and setup violations (run v3_rel40_final). Exclude it.
+EXTRA_EXCLUDED_CELLS:
+  - sky130_fd_sc_hd__clkdlybuf4s*

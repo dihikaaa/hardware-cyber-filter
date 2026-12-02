@@ -26,6 +26,7 @@ with LibreLane (OpenLane). No chip was fabricated.
 | `asic/` | LibreLane config (`config_dualstack.yaml`) and final results (`results/metrics.csv`, `results/packet_filter.gds`) |
 | `figures/` | KLayout views of the final layout and the IPv6 simulation waveform |
 | `backup/` | Earlier IPv4-only version |
+| `v3_adaptive/` | Extension: 4 rule slots software can write at run time + Python IDS that learns which IPs to block; see [v3_adaptive/README.md](v3_adaptive/README.md) |
 
 ## How to run
 
